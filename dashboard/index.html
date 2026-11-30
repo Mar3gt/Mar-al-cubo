@@ -62,13 +62,26 @@ nav.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
 .tab{border:0;background:var(--tray);border-radius:18px;padding:14px 10px 12px;display:grid;justify-items:center;gap:6px;position:relative;
   box-shadow:inset 0 3px 8px var(--shade),inset 0 -2px 0 var(--gloss);transition:transform .15s}
 .tab:hover{transform:translateY(-1px)}
-.tab svg{width:34px;height:34px;stroke:var(--ink);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tab .ph{width:64px;height:64px;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line),0 3px 8px -4px var(--shade)}
+.tab .ph{background:#dc98b0}.tab .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .tab .lbl{font-family:var(--f-label);text-transform:uppercase;letter-spacing:.18em;font-size:12px}
 .tab .cnt{position:absolute;top:8px;right:10px;min-width:22px;height:22px;border-radius:11px;background:var(--paper);font-size:12px;
   display:grid;place-items:center;padding:0 6px;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
 .tab .cnt.hot{background:var(--berry);color:var(--paper)}
 .tab[aria-current="page"]{background:var(--paper);box-shadow:0 6px 16px -8px var(--shade),inset 0 -2px 0 var(--line)}
-.tab[aria-current="page"] svg{stroke:var(--berry)}
+.tab[aria-current="page"] .ph{box-shadow:0 0 0 2px var(--berry),0 6px 12px -6px var(--shade)}
+/* vitrina: the box's molded item compartments */
+.vitrina{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.item{position:relative;flex:1 0 120px;max-width:220px;height:140px;margin:0;border-radius:18px;overflow:hidden;background:#dc98b0;
+  box-shadow:inset 0 0 0 1px var(--line),0 8px 18px -12px var(--shade)}
+.item.wide{flex-basis:200px;max-width:300px}
+.item img{width:100%;height:100%;object-fit:contain;display:block}
+.item.wide img,.item.fill img{object-fit:cover}
+.item::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(140deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,0) 78%,rgba(255,255,255,.25) 100%);
+  box-shadow:inset 0 3px 8px rgba(122,34,74,.25),inset 0 -2px 0 rgba(255,255,255,.4)}
+.item figcaption{position:absolute;left:8px;bottom:8px;z-index:1;background:var(--paper);color:var(--ink);border-radius:999px;padding:2px 10px;
+  font-family:var(--f-label);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
 
 /* section heading */
 .shead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;padding:0 6px}
@@ -176,7 +189,7 @@ dialog::backdrop{background:rgba(60,15,35,.35);backdrop-filter:blur(2px)}
 @media (max-width:480px){
   .box{padding:8px;border-radius:24px}.inner{padding:10px;gap:12px}
   .name{font-size:52px}.shead h2{font-size:42px}
-  nav.tabs{gap:8px}.tab{padding:10px 4px}.tab .lbl{font-size:10.5px;letter-spacing:.1em}
+  nav.tabs{gap:8px}.tab{padding:10px 4px}.tab .ph{width:52px;height:52px}.item{height:110px;flex-basis:100px}.item.wide{flex-basis:160px}.tab .lbl{font-size:10.5px;letter-spacing:.1em}
   .two{grid-template-columns:1fr}.seg span{font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -245,6 +258,22 @@ const SECTIONS = [
   {id:'hogar',name:'Hogar',sub:'Casa, familia y perritos'},
   {id:'cocina',name:'Cocina',sub:'Good food, good mood'}
 ];
+const IMG = {hoy:'termo',martina:'martina',personal:'pesas',trabajo:'camara',hogar:'perritas',cocina:'smoothie'};
+const ALT = {martina:'Martina',perritas:'Las perritas',pesas:'Pesas',camara:'Cámara',conejito:'Conejito',biberon:'Biberón de Martina',zapatitos:'Zapatitos',
+  laptop:'Laptop',libreta:'Libreta The Undiet Society',smoothie:'Smoothie verde',bowl:'Bowl de fruta',licuadora:'Licuadora',planta:'Planta',
+  vela:'Vela Calma',hatch:'Lámpara',pasaporte:'Pasaporte',lentes:'Lentes de sol',termo:'Termo verde',cafe:'Café · Guatemala, Iztapa, viajes, familia'};
+const VITRINA = {
+  hoy:[['martina','Martina',0,1],['perritas','Las perritas',1],['camara'],['pesas'],['bowl']],
+  martina:[['martina','Martina',0,1],['conejito'],['biberon'],['zapatitos']],
+  personal:[['pesas'],['lentes'],['vela'],['pasaporte'],['termo']],
+  trabajo:[['laptop',null,1],['libreta'],['camara'],['cafe']],
+  hogar:[['perritas','Las perritas',1],['planta'],['hatch'],['vela']],
+  cocina:[['bowl'],['smoothie'],['licuadora'],['termo']]
+};
+function vitrina(id){
+  return h('div',{class:'vitrina',role:'list','aria-label':'Mis cosas'}, VITRINA[id].map(([k,cap,wide,fill]) =>
+    h('figure',{class:'item'+(wide?' wide':'')+(fill?' fill':''),role:'listitem'}, h('img',{src:'img/'+k+'.jpg',alt:ALT[k],loading:'lazy'}), cap?h('figcaption',{},cap):null)));
+}
 const SEC = Object.fromEntries(SECTIONS.map(s=>[s.id,s]));
 const KINDS = {recordatorio:'Recordatorios',tarea:'Tareas',lista:'Listas',nota:'Notas'};
 const LOCAL_KEY = 'andrea-vida-v1';
@@ -379,7 +408,7 @@ function renderTabs(cur){
     const n = items.filter(pending).length;
     const hot = items.some(i=>pending(i) && dueDate(i) && dueDate(i)<=endToday);
     return h('button',{class:'tab','aria-current':s.id===cur?'page':null,onclick:()=>{location.hash=s.id;}},
-      h('span',{html:ICON[s.id]}), h('span',{class:'lbl'},s.name),
+      h('span',{class:'ph'},h('img',{src:'img/'+IMG[s.id]+'.jpg',alt:''})), h('span',{class:'lbl'},s.name),
       n ? h('span',{class:'cnt'+(hot?' hot':''),'aria-label':n+' pendientes'},n) : null);
   }));
 }
@@ -448,6 +477,7 @@ function renderSection(id){
   return [
     h('div',{class:'shead'}, h('div',{}, h('h2',{},s.name), h('p',{class:'sub'},s.sub)),
       h('button',{class:'btn',onclick:()=>openForm(null,{section:id})},'+ Nuevo')),
+    vitrina(id),
     h('div',{class:'grid'},
       panel('Recordatorios', rec.filter(i=>!i.done).length||null, ()=>openForm(null,{section:id,kind:'recordatorio'}),
         stack(rec,'Sin recordatorios. Añade uno con fecha y hora.')),
@@ -477,6 +507,7 @@ function renderHoy(){
     h('div',{class:'shead'}, h('div',{}, h('h2',{},hi+', Andrea'),
       h('p',{class:'sub'}, isEmpty ? 'Tu caja está vacía' : `${today.length} para hoy${late?` · ${late} atrasado${late>1?'s':''}`:''} · ${upcoming.length} esta semana`)),
       h('button',{class:'btn',onclick:()=>openForm(null,{})},'+ Nuevo')),
+    vitrina('hoy'),
     isEmpty
       ? h('section',{class:'cell panel'}, h('div',{class:'empty',style:'font-style:normal;font-size:15px;color:var(--ink)'},
           'Aquí aparecerán tus recordatorios, tareas, listas y notas de Martina, Personal, Trabajo, Hogar y Cocina. Empieza con “+ Nuevo” o entra a una sección.'))
