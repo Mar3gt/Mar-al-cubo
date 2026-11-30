@@ -185,6 +185,39 @@ img{display:block}
 
 .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 
+/* ---------- weekly menu ---------- */
+function menuCard(){
+  const mon=parseDay(ui.week), data=store.menus[ui.week]||{}, today=ymd(new Date()), thisWeek=mondayOf(new Date());
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(mon); d.setDate(mon.getDate()+i); return d;});
+  const short=new Intl.DateTimeFormat('es',{day:'numeric',month:'short'});
+  const shift=n=>{const d=new Date(mon); d.setDate(d.getDate()+7*n); ui.week=ymd(d); render();};
+  return h('section',{class:'card menucard',html:DECOR(160,'right:-50px;top:-60px')},
+    h('div',{class:'mhead'}, h('div',{}, h('span',{class:'eyebrow'},'Cocina'), h('h3',{},'Menú semanal')),
+      h('div',{class:'nav'},
+        h('button',{class:'circle','aria-label':'Semana anterior',html:I.chevL,onclick:()=>shift(-1)}),
+        h('span',{},`${short.format(days[0])} – ${short.format(days[6])}`),
+        h('button',{class:'circle','aria-label':'Semana siguiente',html:I.chevR,onclick:()=>shift(1)}),
+        ui.week!==thisWeek?h('button',{class:'pill soft',style:'padding:6px 12px',onclick:()=>{ui.week=thisWeek;render();}},'Esta semana'):null)),
+    h('div',{class:'menu'}, days.map(d=>{const k=ymd(d), dv=data[k]||{};
+      return h('div',{class:'mday'+(k===today?' today':'')},
+        h('b',{}, DAYNAMES[d.getDay()], h('small',{}, k===today?'HOY':d.getDate())),
+        MEALS.map(([m,label,ph])=>h('label',{}, h('span',{},label),
+          h('input',{class:'minput',id:`m-${k}-${m}`,value:dv[m]||'',placeholder:k===today?ph:'—',maxlength:'80',autocomplete:'off',
+            onchange:e=>store.saveMenu(ui.week,k,m,e.target.value.trim()),
+            onkeydown:e=>{ if(e.key==='Enter'){ e.preventDefault(); e.target.blur(); } }}))));
+    })));
+}
+function todayMenuCard(){
+  const k=ymd(new Date()), dv=(store.menus[mondayOf(new Date())]||{})[k]||{};
+  const has=MEALS.filter(([m])=>dv[m]);
+  const open=()=>{ ui.filter['s-cocina']='menu'; ui.week=mondayOf(new Date()); go('cocina'); };
+  return h('section',{class:'card eat',html:DECOR(110,'right:-30px;bottom:-40px')},
+    h('span',{class:'eyebrow'},'Menú de hoy'),
+    has.length ? [h('h3',{},'Hoy comemos'), h('dl',{}, has.map(([m,l])=>[h('dt',{},l),h('dd',{},dv[m])]))]
+      : h('h3',{},'Aún no hay menú para hoy'),
+    h('button',{class:'pill dark',style:'justify-self:start;position:relative;z-index:1',onclick:open,html:I.note+(has.length?'Ver menú semanal':'Planear la semana')}));
+}
+
 /* ---------- calendar & timeline ---------- */
 .cal{padding:16px}
 .cal .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -212,15 +245,39 @@ img{display:block}
 
 /* ---------- bottom bar ---------- */
 .bar{position:fixed;z-index:20;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));
-  background:var(--night);border-radius:30px;height:66px;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;max-width:520px;margin:0 auto;
+  background:var(--night);border-radius:30px;height:68px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;max-width:560px;margin:0 auto;padding:0 4px;
   box-shadow:0 18px 30px -16px rgba(0,0,0,.6)}
 .bar button{border:0;background:none;color:var(--night-soft);display:grid;justify-items:center;gap:2px;font-size:10.5px;font-weight:600;padding:6px 0}
 .bar button svg{width:24px;height:24px}
+.bar button img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--photo);box-shadow:0 0 0 2px transparent;transition:box-shadow .15s}
+.bar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar button[aria-current="page"] img{box-shadow:0 0 0 2px var(--berry)}
 .bar button[aria-current="page"]{color:var(--night-ink)}
 .bar button[aria-current="page"] svg{filter:drop-shadow(0 0 6px rgba(255,120,180,.6))}
-.bar .plus{width:60px;height:60px;border-radius:50%;background:var(--berry);color:var(--berry-ink);margin:-34px auto 0;display:grid;place-items:center;
+.bar .plus{width:56px;height:56px;border-radius:50%;background:var(--berry);color:var(--berry-ink);margin:-34px auto 0;display:grid;place-items:center;
   box-shadow:0 10px 20px -8px rgba(214,51,127,.7),0 0 0 6px var(--bg)}
 .bar .plus svg{width:28px;height:28px}
+
+/* ---------- weekly menu ---------- */
+.menucard{padding:18px;display:grid;gap:14px;background:var(--c-cocina)}
+.menucard .mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.menucard h3{font-family:var(--f-display);font-size:24px}
+.menucard .nav{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
+.menucard .nav .circle{width:34px;height:34px}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;position:relative;z-index:1}
+.mday{background:var(--surface);border-radius:20px;padding:12px;display:grid;gap:6px;min-width:0}
+.mday.today{box-shadow:0 0 0 2px var(--berry)}
+.mday b{font-family:var(--f-display);font-weight:500;font-size:17px;display:flex;justify-content:space-between;align-items:baseline}
+.mday b small{font-family:var(--f-body);font-size:11px;font-weight:700;color:var(--berry)}
+.mday label{display:grid;gap:1px}
+.mday label span{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.minput{border:0;border-bottom:1px dashed var(--line);background:transparent;padding:4px 0 5px;font-size:13.5px;width:100%;min-width:0}
+.minput:focus{outline:none;border-bottom-color:var(--berry)}
+.eat{background:var(--c-hogar);padding:16px 18px;display:grid;gap:8px}
+.eat h3{font-family:var(--f-display);font-size:20px;position:relative;z-index:1}
+.eat dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:14px;position:relative;z-index:1}
+.eat dt{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);padding-top:2px}
+.eat dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 
 /* ---------- sidebar (desktop) ---------- */
 .side{background:var(--night);color:var(--night-ink);padding:22px 16px;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow-y:auto}
@@ -458,7 +515,10 @@ const ALT = {martina:'Martina',perritas:'Las perritas',pesas:'Pesas',camara:'Cá
   laptop:'Laptop',libreta:'Libreta The Undiet Society',smoothie:'Smoothie verde',bowl:'Bowl de fruta',licuadora:'Licuadora',planta:'Planta',
   vela:'Vela Calma',hatch:'Lámpara',pasaporte:'Pasaporte',lentes:'Lentes de sol',termo:'Termo verde',cafe:'Café · Guatemala, Iztapa, viajes, familia'};
 const DAYS = [[1,'LU'],[2,'MA'],[3,'MI'],[4,'JU'],[5,'VI'],[6,'SA'],[0,'DO']];
-const LOCAL_KEY='andrea-vida-v1', VIBE_KEY='andrea-vibes-v1';
+const LOCAL_KEY='andrea-vida-v1', VIBE_KEY='andrea-vibes-v1', MENU_KEY='andrea-menu-v1';
+const MEALS=[['desayuno','Desayuno','Avena con fresas'],['comida','Comida','Bowl de pollo'],['snack','Snack','Yogur con fruta'],['cena','Cena','Crema de calabaza']];
+const DAYNAMES=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const mondayOf=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()-((x.getDay()+6)%7)); return ymd(x);};
 
 /* ---------- helpers ---------- */
 function h(tag, attrs, ...kids){
@@ -531,7 +591,7 @@ const img = (k,alt='') => h('img',{src:'img/'+k+'.jpg',alt,loading:'lazy'});
 
 /* ---------- store: cloud (db) with local fallback ---------- */
 const store = {
-  items:new Map(), vibes:{}, mode:'loading', col:null, vcol:null,
+  items:new Map(), vibes:{}, menus:{}, mode:'loading', col:null, vcol:null, mcol:null, mq:Promise.resolve(),
   async init(){
     let db=null;
     try{ db = window.claude?.use ? await window.claude.use('db') : null; }catch{ db=null; }
@@ -543,6 +603,8 @@ const store = {
         if(!snap.metadata.fromCache){clearTimeout(timer);setSync('Guardado en tu cuenta');}
         render();
       }, err=>{clearTimeout(timer);setSync('No se pudo cargar ('+err.code+')',true);render();});
+      this.mcol=db.collection('menu');
+      this.mcol.onSnapshot(snap=>{ this.menus=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()])); render(); }, ()=>{});
       this.vcol.doc(ymd(new Date())).onSnapshot(s=>{ this.vibes[ymd(new Date())]=s.exists?s.data():{}; render(); }, ()=>{});
     } else {
       this.mode='local';
@@ -551,11 +613,12 @@ const store = {
         const arr=raw?JSON.parse(raw):LOCAL_SEED();
         this.items=new Map(arr.map(x=>[x.id,x])); if(!raw) this.persist();
         this.vibes=JSON.parse(localStorage.getItem(VIBE_KEY)||'{}');
+        this.menus=JSON.parse(localStorage.getItem(MENU_KEY)||'{}');
       }catch{ this.items=new Map(LOCAL_SEED().map(x=>[x.id,x])); }
       setSync('Guardado en este navegador'); render();
     }
   },
-  persist(){ try{ localStorage.setItem(LOCAL_KEY,JSON.stringify([...this.items.values()])); localStorage.setItem(VIBE_KEY,JSON.stringify(this.vibes)); }catch{} },
+  persist(){ try{ localStorage.setItem(LOCAL_KEY,JSON.stringify([...this.items.values()])); localStorage.setItem(VIBE_KEY,JSON.stringify(this.vibes)); localStorage.setItem(MENU_KEY,JSON.stringify(this.menus)); }catch{} },
   async save(it){
     const {id,...data}=it; this.items.set(id,it);
     if (this.mode==='cloud'){ render(); try{ await this.col.doc(id).set(data); }catch(e){ toast('No se guardó', e.code==='invalid_argument'?'Solo la dueña puede editar.':'Inténtalo otra vez.'); } }
@@ -570,6 +633,11 @@ const store = {
     const k=ymd(new Date()), v={...(this.vibes[k]||{}),[who]:mood}; this.vibes[k]=v;
     if (this.mode==='cloud'){ render(); try{ await this.vcol.doc(k).set(v); }catch{ toast('No se guardó el vibe',''); } }
     else { this.persist(); render(); }
+  },
+  saveMenu(week, day, meal, value){
+    const w={...(this.menus[week]||{})}; w[day]={...(w[day]||{}),[meal]:value}; this.menus[week]=w;
+    if (this.mode==='cloud'){ const doc=this.mcol.doc(week); this.mq=this.mq.then(()=>doc.set(this.menus[week])).catch(()=>toast('No se guardó el menú','Inténtalo otra vez.')); }
+    else this.persist();
   },
   all(){ return [...this.items.values()].filter(i=>KNAME[i.kind]); }
 };
@@ -599,7 +667,7 @@ function LOCAL_SEED(){
 
 /* ---------- ui state ---------- */
 let syncMsg=['Abriendo tu caja…',false];
-const ui = { filter:{}, sel: ymd(new Date()), month: (()=>{const d=new Date(); d.setDate(1); return d;})() };
+const ui = { week: mondayOf(new Date()), filter:{}, sel: ymd(new Date()), month: (()=>{const d=new Date(); d.setDate(1); return d;})() };
 function setSync(msg,warn){ syncMsg=[msg,!!warn]; render(); }
 function toast(title,msg){
   const t=h('div',{class:'toast',role:'status'},h('span',{html:I.bell,style:'width:22px;flex:none'}),h('div',{style:'flex:1'},h('b',{},title),msg?h('small',{},msg):null),
@@ -759,6 +827,39 @@ function sectionCards(){
     })));
 }
 
+/* ---------- weekly menu ---------- */
+function menuCard(){
+  const mon=parseDay(ui.week), data=store.menus[ui.week]||{}, today=ymd(new Date()), thisWeek=mondayOf(new Date());
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(mon); d.setDate(mon.getDate()+i); return d;});
+  const short=new Intl.DateTimeFormat('es',{day:'numeric',month:'short'});
+  const shift=n=>{const d=new Date(mon); d.setDate(d.getDate()+7*n); ui.week=ymd(d); render();};
+  return h('section',{class:'card menucard',html:DECOR(160,'right:-50px;top:-60px')},
+    h('div',{class:'mhead'}, h('div',{}, h('span',{class:'eyebrow'},'Cocina'), h('h3',{},'Menú semanal')),
+      h('div',{class:'nav'},
+        h('button',{class:'circle','aria-label':'Semana anterior',html:I.chevL,onclick:()=>shift(-1)}),
+        h('span',{},`${short.format(days[0])} – ${short.format(days[6])}`),
+        h('button',{class:'circle','aria-label':'Semana siguiente',html:I.chevR,onclick:()=>shift(1)}),
+        ui.week!==thisWeek?h('button',{class:'pill soft',style:'padding:6px 12px',onclick:()=>{ui.week=thisWeek;render();}},'Esta semana'):null)),
+    h('div',{class:'menu'}, days.map(d=>{const k=ymd(d), dv=data[k]||{};
+      return h('div',{class:'mday'+(k===today?' today':'')},
+        h('b',{}, DAYNAMES[d.getDay()], h('small',{}, k===today?'HOY':d.getDate())),
+        MEALS.map(([m,label,ph])=>h('label',{}, h('span',{},label),
+          h('input',{class:'minput',id:`m-${k}-${m}`,value:dv[m]||'',placeholder:k===today?ph:'—',maxlength:'80',autocomplete:'off',
+            onchange:e=>store.saveMenu(ui.week,k,m,e.target.value.trim()),
+            onkeydown:e=>{ if(e.key==='Enter'){ e.preventDefault(); e.target.blur(); } }}))));
+    })));
+}
+function todayMenuCard(){
+  const k=ymd(new Date()), dv=(store.menus[mondayOf(new Date())]||{})[k]||{};
+  const has=MEALS.filter(([m])=>dv[m]);
+  const open=()=>{ ui.filter['s-cocina']='menu'; ui.week=mondayOf(new Date()); go('cocina'); };
+  return h('section',{class:'card eat',html:DECOR(110,'right:-30px;bottom:-40px')},
+    h('span',{class:'eyebrow'},'Menú de hoy'),
+    has.length ? [h('h3',{},'Hoy comemos'), h('dl',{}, has.map(([m,l])=>[h('dt',{},l),h('dd',{},dv[m])]))]
+      : h('h3',{},'Aún no hay menú para hoy'),
+    h('button',{class:'pill dark',style:'justify-self:start;position:relative;z-index:1',onclick:open,html:I.note+(has.length?'Ver menú semanal':'Planear la semana')}));
+}
+
 /* ---------- calendar & timeline ---------- */
 function calendar(){
   const m=ui.month, first=new Date(m), start=new Date(m); start.setDate(1-((first.getDay()+6)%7));
@@ -811,12 +912,17 @@ function profileHeader(){
       h('div',{style:'min-width:0'}, h('h1',{},'Andrea'), h('div',{class:'roles'},['Nutricionista','Mamá','Emprendedora','Dreamer'].map(r=>h('span',{},r))))),
     h('div',{class:'idbar'}, h('span',{class:'sync'},h('i',{style:syncMsg[1]?'background:var(--late)':null}),syncMsg[0]), h('span',{},'♥ Edición única')),
     h('div',{class:'greet'}, h('h2',{},(hr<12?'Buenos días':hr<19?'Buenas tardes':'Buenas noches')+', Andrea'),
-      h('span',{class:'eyebrow'},fmtLong.format(new Date()))));
+      h('span',{class:'eyebrow'},fmtLong.format(new Date()))),
+    h('div',{class:'chips'},
+      h('button',{class:'chip',onclick:()=>go('agenda'),html:I.cal.replace('class="ico"','class="ico" style="width:16px;height:16px;vertical-align:-3px;margin-right:4px"')+'Agenda'}),
+      h('button',{class:'chip',onclick:()=>go('listas'),html:I.list.replace('class="ico"','class="ico" style="width:16px;height:16px;vertical-align:-3px;margin-right:4px"')+'Listas'}),
+      h('button',{class:'chip',onclick:()=>go('notas'),html:I.note.replace('class="ico"','class="ico" style="width:16px;height:16px;vertical-align:-3px;margin-right:4px"')+'Notas'}),
+      h('button',{class:'chip',onclick:()=>{ui.filter['s-cocina']='menu';go('cocina');}},'Menú semanal')));
 }
 function viewInicio(){
   return [h('div',{class:'home'},
     profileHeader(),
-    h('div',{style:'display:grid;gap:18px;align-content:start'}, ringCard()),
+    h('div',{style:'display:grid;gap:18px;align-content:start'}, ringCard(), todayMenuCard()),
     h('div',{style:'display:grid;gap:18px;align-content:start'}, nextCard(), vibeCard()),
     h('div',{class:'span'}, sectionCards()))];
 }
@@ -853,14 +959,16 @@ function viewSection(id){
     lista: ()=>group('lista', of('lista').length?of('lista').map(listCard):h('p',{class:'empty'},'Crea una lista: súper, pañalera, ideas…')),
     nota: ()=>group('nota', of('nota').length?of('nota').map(noteCard):h('p',{class:'empty'},'Guarda ideas, recetas o momentos.'))
   };
-  const show = f==='todo' ? ['recordatorio','tarea','lista','nota'] : [f];
+  const show = f==='todo' ? ['recordatorio','tarea','lista','nota'] : f==='menu' ? [] : [f];
+  const withMenu = id==='cocina' && (f==='todo'||f==='menu');
   return [
     h('div',{class:'topbar'}, h('button',{class:'circle','aria-label':'Volver al inicio',html:I.back,onclick:()=>go('inicio')}),
       h('span',{class:'title'},s.name), h('button',{class:'circle','aria-label':'Nuevo en '+s.name,html:I.plus,onclick:()=>openFlower(id)})),
     h('section',{class:'card hero',style:`background:var(--c-${id})`,html:DECOR(170,'right:-50px;top:-60px')},
       h('h1',{},s.name), h('p',{},s.sub), vitrina(s)),
-    filterChips(key,[['todo','Todo',mine.length],...Object.keys(KPLURAL).map(k=>[k,KPLURAL[k],mine.filter(i=>i.kind===k).length])]),
-    h('div',{class:'cols'+(f==='todo'?' sec':'')}, show.map(k=>groups[k]()))
+    filterChips(key,[['todo','Todo',mine.length],...(id==='cocina'?[['menu','Menú semanal',null]]:[]),...Object.keys(KPLURAL).map(k=>[k,KPLURAL[k],mine.filter(i=>i.kind===k).length])]),
+    withMenu?menuCard():null,
+    show.length?h('div',{class:'cols'+(f==='todo'?' sec':'')}, show.map(k=>groups[k]())):null
   ];
 }
 
@@ -878,10 +986,12 @@ function renderSide(cur){
     h('footer',{}, syncMsg[0]));
 }
 function renderBar(cur){
-  const b=(r,label,icon)=>h('button',{'aria-current':cur===r?'page':null,onclick:()=>go(r),html:icon+`<span>${label}</span>`});
-  $('bar').replaceChildren(b('inicio','Inicio',I.home), b('agenda','Agenda',I.cal),
+  const sec=(id,label)=>h('button',{'aria-current':cur===id?'page':null,onclick:()=>go(id)}, img(SEC[id].img,''), h('span',{},label));
+  $('bar').replaceChildren(
+    h('button',{'aria-current':['inicio','agenda','listas','notas'].includes(cur)?'page':null,onclick:()=>go('inicio'),html:I.home+'<span>Inicio</span>'}),
+    sec('martina','Martina'), sec('personal','Yo'),
     h('button',{class:'plus','aria-label':'Crear nuevo',onclick:()=>openFlower(SEC[cur]?cur:null),html:I.plus}),
-    b('listas','Listas',I.list), b('notas','Notas',I.note));
+    sec('trabajo','Trabajo'), sec('hogar','Hogar'), sec('cocina','Cocina'));
 }
 function render(){
   const cur=current();
@@ -893,7 +1003,7 @@ function render(){
   const rail = cur!=='agenda';
   $('app').classList.toggle('withrail', rail);
   $('rail').replaceChildren(...(rail?[calendar(),timeline()]:[]));
-  if (focus && /^(quick-|add-)/.test(focus)) $(focus)?.focus();
+  if (focus && /^(quick-|add-|m-)/.test(focus)) $(focus)?.focus();
 }
 
 /* ---------- flower menu ---------- */
