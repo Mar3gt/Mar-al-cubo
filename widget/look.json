@@ -1,0 +1,12 @@
+{"level": 3, "use": "personal",
+ "core": "today's pending reminders and tasks from the life dashboard (title, time, section), share of today done, next item, today's menu",
+ "asked": "same pink collector-box look as her dashboard: blush pink, berry accent, soft section colors, script name",
+ "theme": false,
+ "build": "digest",
+ "things": ["pink doll box blister tray", "section color tabs", "progress ring of the day", "menu card on the fridge", "planner page with times", "gift tag"],
+ "ideas": [
+  {"name": "Anillo del día", "body": "berry ring of today's share done on blush pink, five section-colored ticks", "holds": "ring = share done, center = count left, rows = items with time and section dot", "detail": "no photos, no vibe", "own": false, "ground": "#FCE4EE #F8B9D2 #D6337F #3B1729 / dark #2A1520", "type": "rounded", "rows": "section dot, title, time at right", "fit": 5, "calm": false},
+  {"name": "Bandeja de la caja", "body": "rows as molded tray slots in pink, each slot tinted by section", "holds": "each slot = one item, slot tint = section, big number = left today", "detail": "no ring", "own": false, "ground": "#F3C6D6 #EFB7CB #C23F78 #5B2840 / dark #26131C", "type": "default", "rows": "tinted slot with title and time", "fit": 4, "calm": false},
+  {"name": "Menú en la nevera", "body": "split card: left today's count, right a cream menu note with meals", "holds": "left count = pending, right = menu of the day", "detail": "rows only in large", "own": false, "ground": "#FFF6F9 #F8C0A8 #C2DBB0 #3B1729 / dark #2A1520", "type": "default", "rows": "meal label and dish", "fit": 3, "calm": false},
+  {"name": "Tarjeta blanca", "body": "white card, ink text, one berry accent on the count and dots", "holds": "count = left today, rows = items", "detail": "no ring, no tint", "own": false, "ground": "#FFFFFF #3B1729 #D6337F / dark #1C0D15", "type": "default", "rows": "plain title with gray time", "fit": 4, "calm": true}
+ ]}
