@@ -1,0 +1,12 @@
+{"at": "2026-12-17T15:44:16Z", "day": "2026-12-17", "left": 4, "done": 0,
+ "items": [
+  {"t": "Cita con el pediatra", "s": "martina", "w": "Atrasado · 8 dic", "late": true},
+  {"t": "Vacuna de los perritos", "s": "hogar", "w": "Atrasado · 5 dic", "late": true},
+  {"t": "Grabar reel: mitos de la dieta", "s": "trabajo", "w": "Atrasado · 1 dic", "late": true},
+  {"t": "Consulta paciente nueva", "s": "trabajo", "w": "Atrasado · 30 nov", "late": true},
+  {"t": "Declarar sat virtual", "s": "trabajo", "w": "Lun 21 · 11:00", "late": false},
+  {"t": "Comprar zapatitos talla 4", "s": "martina", "w": "Sin fecha", "late": false},
+  {"t": "Agendar facial", "s": "personal", "w": "Sin fecha", "late": false},
+  {"t": "Meal prep del domingo", "s": "cocina", "w": "Sin fecha", "late": false}
+ ],
+ "menu": {"desayuno": "Aún sin planear", "comida": "Aún sin planear", "snack": "Aún sin planear", "cena": "Aún sin planear"}}
